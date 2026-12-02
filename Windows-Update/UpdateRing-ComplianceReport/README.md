@@ -1,4 +1,18 @@
+<!-- nav:top -->
+[Home](../../README.md) / [Windows Update](../README.md) / **Update Ring Compliance Report**
+
 # Update Ring Compliance Report
+
+<!-- glance:start -->
+> Excel report of whether each device installed each monthly CU inside its update ring window, with failures and error codes.
+
+| | |
+|---|---|
+| **Type** | Detection + Admin script |
+| **Runs on** | Device + admin workstation |
+| **Scripts** | [`Detect-WUInstallHistory.ps1`](Detect-WUInstallHistory.ps1), [`Get-UpdateRingComplianceReport.ps1`](Get-UpdateRingComplianceReport.ps1) |
+| **Guide** | [UpdateRing ComplianceReport Guide](docs/UpdateRing-ComplianceReport-Guide.md) |
+<!-- glance:end -->
 
 Two scripts that show whether Windows devices installed each monthly cumulative update inside their Intune update ring's window, with failed attempts and Windows Update error codes. Nothing in either script is specific to one organisation.
 
@@ -85,3 +99,7 @@ Error descriptions come from two MS Learn pages: the Windows Update error refere
 - Column guide sheet fixed (it previously wrote zeros).
 - Graph paging and throttling retries for large tenants.
 - Device script 1.4 fixes install, failure and scan times that were an hour early during summer time.
+
+---
+<!-- nav:end -->
+[Back to Windows Update](../README.md) | [Back to the full index](../../README.md)

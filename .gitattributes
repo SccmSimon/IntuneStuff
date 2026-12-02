@@ -1,0 +1,10 @@
+# Binary documents and images: never diff or convert
+*.docx binary
+*.png  binary
+*.jpg  binary
+*.zip  binary
+
+# GitHub language statistics
+*.ps1  linguist-language=PowerShell
+*.psd1 linguist-language=PowerShell
+docs/** linguist-documentation

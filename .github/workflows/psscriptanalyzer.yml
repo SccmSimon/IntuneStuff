@@ -1,0 +1,65 @@
+name: PSScriptAnalyzer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Parse and lint
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Parse every script in Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $failed = 0
+          Get-ChildItem -Path . -Recurse -Include *.ps1, *.psd1 | ForEach-Object {
+              $errors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+              if ($errors) {
+                  $failed++
+                  foreach ($e in $errors) { Write-Output "::error file=$($_.FullName),line=$($e.Extent.StartLineNumber)::$($e.Message)" }
+              }
+          }
+          if ($failed) { throw "$failed file(s) failed to parse" }
+          Write-Output 'All scripts parse cleanly'
+
+      - name: Run PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+
+          $summary = @('## PSScriptAnalyzer results', '')
+          if (-not $results) {
+              $summary += 'No findings.'
+          } else {
+              $summary += '| Severity | Rule | Count |', '|---|---|---:|'
+              $results | Group-Object Severity, RuleName | Sort-Object Count -Descending | ForEach-Object {
+                  $summary += "| $($_.Group[0].Severity) | $($_.Group[0].RuleName) | $($_.Count) |"
+              }
+              $summary += '', '<details><summary>All findings</summary>', '', '| File | Line | Rule | Message |', '|---|---:|---|---|'
+              foreach ($r in $results) {
+                  $file = [IO.Path]::GetRelativePath($PWD, $r.ScriptPath)
+                  $msg  = ($r.Message -replace '\r?\n', ' ' -replace '\|', '\|')
+                  $summary += "| $file | $($r.Line) | $($r.RuleName) | $msg |"
+              }
+              $summary += '', '</details>'
+          }
+          $summary -join "`n" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+          # Warnings are reported on the summary page. Only Error severity fails the build.
+          $errorsFound = @($results | Where-Object Severity -eq 'Error')
+          foreach ($e in $errorsFound) {
+              Write-Output "::error file=$($e.ScriptPath),line=$($e.Line)::$($e.RuleName): $($e.Message)"
+          }
+          if ($errorsFound.Count) { throw "$($errorsFound.Count) error-level finding(s)" }
+          Write-Output "$(@($results).Count) finding(s), none at Error level"

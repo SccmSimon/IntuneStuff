@@ -1,0 +1,29 @@
+# Script output and logs
+*.log
+*.csv
+!**/sample-*.csv
+*.xlsx
+*.json.bak
+output/
+Reports/
+
+# Credentials and secrets: never commit these
+*.pfx
+*.cer
+*.key
+*.pem
+BiosPassword.txt
+*.secret
+.env
+
+# Intune packaging output
+*.intunewin
+
+# Editor and OS files
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
+~$*

@@ -3,6 +3,9 @@
     DetectR
     Triggers an Intune remediation script package on demand against a list of devices
     and shows detection / remediation results per device.
+
+    Author  : Simon Diaz
+    Version : 1.3
 #>
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
